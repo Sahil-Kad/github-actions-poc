@@ -29,8 +29,8 @@ jobs:
       env:
         muleEnv: ${{ secrets.mule_env }}
         muleKey: ${{ secrets.mule_key }}
-        connectedAppId: ${{ secrets.connected_app_id }}
-        connectedAppSecret: ${{ secrets.connected_app_secret }}
+        connectedAppId: "${{ secrets.connected_app_id }}"
+        connectedAppSecret: "${{ secrets.connected_app_secret }}"
         nexusUsername: "${{ secrets.nexus_username }}"
         nexusPassword: "${{ secrets.nexus_password }}"
       run: mvn test -D"mule.env"="$env:muleEnv" -D"mule.key"="$env:muleKey" --settings maven/settings.xml
