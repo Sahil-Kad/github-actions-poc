@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="munit-classroom-poc-1-test-suite.xml" />
+<!-- [STUDIO:"munit-classroom-poc-1-test-suite-munit-classroom-poc-1-flow-test"]	<munit:test name="munit-classroom-poc-1-test-suite-munit-classroom-poc-1-flow-test" doc:id="d09c8749-2df6-4c4a-811d-1a3cd5838565" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock : Select Employees" doc:id="cb0451b1-7698-446a-9765-0a4e3c1d0a3b" processor="db:select">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="9e83cb02-5012-4517-8ecb-03f84676df4c" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[readUrl('classpath://munitClassroomPoc1Resources/mock_query_payload.dwl')&#93;" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="munit-classroom-poc-1-flow" doc:id="184fef2e-ec8d-4a8d-918c-a8327fb536d7" name="munit-classroom-poc-1-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify End Logger" doc:id="8c961d99-086f-4d13-8d6f-810c61e28dbe" processor="json-logger:logger">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="c55fbc5c-8255-437c-a199-93aa254346f4" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test> [STUDIO] -->
+	<munit:test name="munit-classroom-poc-1-test" doc:id="ffd8a4ec-1bbe-4819-a2db-a65c74be364a" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock : Select Employees" doc:id="3aa7c940-2707-48e8-ab36-d0b5b6331bdd" processor="db:select">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="9e83cb02-5012-4517-8ecb-03f84676df4c" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[%dw 2.0&#10;output application/java&#10;---&#10;[&#10;  {&#10;    "mcd_certified": true,&#10;    "last_name": "Kad",&#10;    "Id": 1,&#10;    "Office": "Frisco",&#10;    "middle_name": "",&#10;    "first_name": "Sahil",&#10;    "email": "sahil.kad@caeliusconsulting.com"&#10;  }&#10;]]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="67fdcfaf-61d2-4bb8-943d-16601fe2b315" />
+			<flow-ref doc:name="munit-classroom-poc-1-flow" doc:id="d2887250-971e-4fbd-942d-727b2bc9fb63" name="munit-classroom-poc-1-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify call" doc:id="98b1ed51-e4e4-4c3e-8311-bc4fbd86ea7c" processor="json-logger:logger" atLeast="1">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="c55fbc5c-8255-437c-a199-93aa254346f4" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+
+
+</mule>

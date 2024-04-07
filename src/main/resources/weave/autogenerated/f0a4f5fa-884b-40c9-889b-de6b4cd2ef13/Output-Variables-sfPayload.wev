@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_f0a4f5fa_884b_40c9_889b_de6b4cd2ef13_Output_Variables_sfPayload = Array<{|  Name: String,   first_name__c: Any,   middle_name__c: Any,   last_name__c: Any,   email__c: Any,   office__c: Any,   mcd_certified__c: Any|}>
+

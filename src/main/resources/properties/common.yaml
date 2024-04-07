@@ -1,0 +1,5 @@
+json:
+  logger:
+    application:
+      name: "munit-classroom-poc"
+      version: "1.0.0-SNAPSHOT"

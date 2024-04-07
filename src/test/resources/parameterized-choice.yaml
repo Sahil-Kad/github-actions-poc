@@ -1,0 +1,14 @@
+insert:
+  initialPayload: "classpath://munitClassroomPoc3Resources/set_event_insert_payload.dwl"
+  mockSF: "classpath://munitClassroomPoc3Resources/mock_sf_insert_payload.dwl"
+  finalPayload: "Employee is Inserted"
+  
+update:
+  initialPayload: "classpath://munitClassroomPoc3Resources/set_event_update_payload.dwl"
+  mockSF: "classpath://munitClassroomPoc3Resources/mock_sf_update_payload.dwl"
+  finalPayload: "Employee is Updated"
+  
+default:
+  initialPayload: "classpath://munitClassroomPoc3Resources/set_event_unsuccessful_payload.dwl"
+  mockSF: "classpath://munitClassroomPoc3Resources/mock_sf_unsuccessful_payload.dwl"
+  finalPayload: "No Operation Executed"

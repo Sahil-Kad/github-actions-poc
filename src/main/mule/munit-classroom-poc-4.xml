@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="4351b065-6b04-4734-b459-6bf25ec13b5a" basePath="/munit" >
+		<http:listener-connection host="0.0.0.0" port="8084" />
+	</http:listener-config>
+	<flow name="munit-classroom-poc-4Flow" doc:id="58ca6ffd-d2ce-4db5-a657-24ee27208c4d" >
+		<http:listener doc:name="Listener" doc:id="e09ee11d-e78c-4541-8ce7-7ed3ce1e1a81" config-ref="HTTP_Listener_config" path="/munit"/>
+		<json-logger:logger doc:name="Start" doc:id="70ac1934-1bf5-4e16-b633-4435ed8261fb" config-ref="JSON_Logger_Config" message="Start of the flow"/>
+		<set-payload value="Ignore file" doc:name="Set payload" doc:id="5f96e16f-fb51-4429-a442-8a0e29d0c88e" />
+		<json-logger:logger doc:name="End" doc:id="5e827b72-4ef9-4d3e-aed3-f89da711dbc7" config-ref="JSON_Logger_Config" message="End of the flow" tracePoint="END"/>
+	</flow>
+</mule>

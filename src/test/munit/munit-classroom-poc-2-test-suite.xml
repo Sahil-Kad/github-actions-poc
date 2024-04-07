@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="munit-classroom-poc-2-test-suite.xml" />
+	<munit:test name="munit-classroom-poc-2-test-suite-insert-flow" doc:id="eadc9284-cc03-4482-aa9e-7b3904a19bff" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock : SF Upsert Employee" doc:id="4f32ca82-acc8-4687-84ee-74db0b9adb8e" processor="salesforce:upsert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="206ea612-1c29-43ef-b86f-863899b52604" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:variables >
+						<munit-tools:variable key="sfResponse" value="#[readUrl('classpath://munitClassroomPoc2Resources/mock_sf_insert_payload.dwl')]" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock : DB Insert Employee" doc:id="e17d8dce-b2fb-4505-b64d-9ae289f29385" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="8810ca96-7220-447b-9472-81313a4b6d67" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[readUrl('classpath://munitClassroomPoc2Resources/mock_db_insert_payload.dwl')]" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="ab75dfcd-9ba4-472d-a2a3-18fb6b5d55af" >
+				<munit:payload value="#[readUrl('classpath://munitClassroomPoc2Resources/set_event_insert_payload.dwl')]" />
+			</munit:set-event>
+			<flow-ref doc:name="munit-classroom-poc-2-flow" doc:id="9f2b2c1a-f029-428e-8335-07403d60d57f" name="munit-classroom-poc-2-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert Payload" doc:id="3f0f1e2d-ad6b-4490-9c6b-5571a73e5b24" actual="#[payload]" expected="Employee is Inserted"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="munit-classroom-poc-2-test-suite-update-flow" doc:id="7d1830a8-ebf4-4aab-9fa8-e860f97e0261" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock : SF Upsert Employee" doc:id="76e64a09-a8ff-4b48-b54f-33f4ae87175f" processor="salesforce:upsert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="206ea612-1c29-43ef-b86f-863899b52604" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:variables >
+						<munit-tools:variable key="sfResponse" value="#[readUrl('classpath://munitClassroomPoc2Resources/mock_sf_update_payload.dwl')]" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock : DB Update Employee" doc:id="f0741f39-2fbe-41bf-80cb-d03680d9a2a9" processor="db:update">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="aa1a1986-1b2a-4a65-8a57-8b10c3d30b65" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[readUrl('classpath://munitClassroomPoc2Resources/mock_db_update_payload.dwl')]" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		
+</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="0e56a845-042a-45b0-ab3a-8e62132112b5" >
+				<munit:payload value="#[readUrl('classpath://munitClassroomPoc2Resources/set_event_update_payload.dwl')]" />
+			</munit:set-event>
+			<flow-ref doc:name="munit-classroom-poc-2-flow" doc:id="fb30e38d-81c0-455b-a28a-668a4dcb0318" name="munit-classroom-poc-2-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert Payload" doc:id="3c89206f-cffe-49d1-a306-c7ca8cb6c357" actual="#[payload]" expected="Employee is Updated"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="munit-classroom-poc-2-test-suite-default-flow" doc:id="c9176ac7-e892-4877-b623-31f1e292af5f" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock : SF Upsert Employee" doc:id="6592804e-4554-435c-bf53-be848ae211ab" processor="salesforce:upsert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="206ea612-1c29-43ef-b86f-863899b52604" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:variables >
+						<munit-tools:variable key="sfResponse" value="#[readUrl('classpath://munitClassroomPoc2Resources/mock_sf_unsuccessful_payload.dwl','application/json')]" mediaType="application/java" encoding="UTF-8" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="a4e39ace-0064-4750-988c-a6a60808377c" >
+				<munit:payload value="#[readUrl('classpath://munitClassroomPoc2Resources/set_event_unsuccessful_payload.dwl')]" />
+			</munit:set-event>
+			<flow-ref doc:name="munit-classroom-poc-2-flow" doc:id="54ce7d24-11ea-42ec-8e88-91f765f7e94f" name="munit-classroom-poc-2-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="929ffe94-0f7a-4fdc-8cd3-a13c374091a5" actual="#[payload]" expected="No Operation Executed"/>
+		</munit:validation>
+	</munit:test>
+
+
+</mule>

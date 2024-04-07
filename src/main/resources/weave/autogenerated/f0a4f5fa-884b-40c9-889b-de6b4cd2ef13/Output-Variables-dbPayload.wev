@@ -1,0 +1,11 @@
+%dw 2.0
+
+type auto_f0a4f5fa_884b_40c9_889b_de6b4cd2ef13_Output_Variables_dbPayload = {|
+  first_name: Any, 
+  middle_name: Any, 
+  last_name: Any, 
+  email: Any, 
+  Office: Any, 
+  mcd_certified: Any
+|}
+

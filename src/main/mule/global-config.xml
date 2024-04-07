@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+	<http:listener-config name="HTTP_Listener_config_POC_1" doc:name="HTTP Listener config" doc:id="3c2188c0-50c8-48a2-829d-f525b972ccf1" basePath="/munit" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<http:listener-config name="HTTP_Listener_config_POC_2" doc:name="HTTP Listener config" doc:id="11d612db-dcdf-4bff-99cb-9c53224bc622" basePath="/munit" >
+		<http:listener-connection host="0.0.0.0" port="8082" />
+	</http:listener-config>
+	<http:listener-config name="HTTP_Listener_config_POC_3" doc:name="HTTP Listener config" doc:id="d556926e-8dea-4b03-8c85-13f376c584b3" basePath="/munit" >
+		<http:listener-connection host="0.0.0.0" port="8083" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="936c5baf-1574-4e69-847f-8200277b93eb" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="rootadmin" database="Caelius" />
+	</db:config>
+	<json-logger:config name="JSON_Logger_Config" doc:name="JSON Logger Config" doc:id="4314c139-80a7-490f-beee-f518faf5bfff" environment="${mule.env}" />
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="9dc9cfb5-a3c9-43c8-ad40-7cec041e017a" file="properties\secure\config-secure-${mule.env}.yaml" key="${mule.key}" >
+		<secure-properties:encrypt algorithm="Blowfish" />
+	</secure-properties:config>
+	<configuration-properties doc:name="Configuration properties" doc:id="db6dd50b-875d-49d0-a03f-686995b84d44" file="properties\common.yaml" />
+	<configuration-properties doc:name="Configuration properties" doc:id="bd582fbe-344a-48b8-8313-4716e6c5c7b4" file="properties\config-${mule.env}.yaml" />
+	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="718ca081-b214-467f-aecf-70eff6471f7b" >
+		<salesforce:basic-connection username="sahilkad@cci.dev" password="$ahilSalesforce2024" securityToken="xd3dZPgjK8z4xZEc8acruCtz3" url="https://login.salesforce.com/services/Soap/u/59.0"/>
+	</salesforce:sfdc-config>
+	
+</mule>

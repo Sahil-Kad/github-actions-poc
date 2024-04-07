@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+	<flow name="munit-classroom-poc-2-flow" doc:id="f0a4f5fa-884b-40c9-889b-de6b4cd2ef13" >
+		<http:listener doc:name="Listener" doc:id="6102c8e5-488a-4b85-93cc-951eae23b07b" config-ref="HTTP_Listener_config_POC_2" path="/choice"/>
+		<json-logger:logger doc:name="Start" doc:id="858d60d3-ebda-4a64-a76b-e17bfcae5709" config-ref="JSON_Logger_Config" message="Start of the flow"/>
+		<ee:transform doc:name="Setting SF payload" doc:id="6d194350-c960-49a1-85ee-d5b6586b2c5b" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="sfPayload" ><![CDATA[%dw 2.0
+output application/java
+---
+[{
+	Name: "$(payload.firstName) $(payload.middleName default "") $(payload.lastName)",
+	first_name__c: payload.firstName,
+	middle_name__c: payload.middleName default "",
+	last_name__c: payload.lastName,
+	email__c: payload.email,
+	office__c: payload.office,
+	mcd_certified__c: payload.mcdCertified 
+}]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:upsert doc:name="SF Upsert Employee" doc:id="206ea612-1c29-43ef-b86f-863899b52604" objectType="employee__c" externalIdFieldName="email__c" target="sfResponse" config-ref="Salesforce_Config">
+			<salesforce:records ><![CDATA[#[vars.sfPayload]]]></salesforce:records>
+		</salesforce:upsert>
+		<ee:transform doc:name="Setting DB payload" doc:id="712cdfe8-0a90-4e0a-8df8-7fd7cce4db22" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="dbPayload" ><![CDATA[%dw 2.0
+output application/java
+---
+{
+	first_name: payload.firstName,
+	middle_name: payload.middleName default "",
+	last_name: payload.lastName,
+	email: payload.email,
+	Office: payload.office,
+	mcd_certified: payload.mcdCertified 
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<choice doc:name="Choice" doc:id="697d59e1-4903-4cec-b110-671e00426299" >
+			<when expression="#[vars.sfResponse.items.successful[0] == true and vars.sfResponse.items.payload.created[0] == true]">
+				<db:insert doc:name="DB Insert Employee" doc:id="8810ca96-7220-447b-9472-81313a4b6d67" config-ref="Database_Config">
+					<db:sql ><![CDATA[INSERT INTO employees (first_name, middle_name, last_name, email, Office, mcd_certified) VALUES (:first_name, :middle_name, :last_name, :email, :Office, :mcd_certified)]]></db:sql>
+					<db:input-parameters ><![CDATA[#[vars.dbPayload]]]></db:input-parameters>
+				</db:insert>
+				<set-payload value="Employee is Inserted" doc:name="Insert Success payload" doc:id="f4f67659-78d6-4322-9bcc-4508e4682ff3" />
+			</when>
+			<when expression="#[vars.sfResponse.items.successful[0] == true and vars.sfResponse.items.payload.created[0] == false]">
+				<db:update doc:name="DB Update Employee" doc:id="aa1a1986-1b2a-4a65-8a57-8b10c3d30b65" config-ref="Database_Config">
+					<db:sql ><![CDATA[UPDATE employees SET first_name = :first_name, middle_name = :middle_name, last_name = :last_name, email = :email, Office = :Office, mcd_certified = :mcd_certified]]></db:sql>
+					<db:input-parameters ><![CDATA[#[vars.dbPayload]]]></db:input-parameters>
+				</db:update>
+				<set-payload value="Employee is Updated" doc:name="Update Success payload" doc:id="42853eee-d581-4f25-ae8f-a96bd2898f15" />
+			</when>
+			<otherwise >
+				<set-payload value="No Operation Executed" doc:name="Default payload" doc:id="82541f06-256f-4b18-8071-7ba9e49243d2" />
+			</otherwise>
+		</choice>
+		<json-logger:logger doc:name="End" doc:id="8cb1a0ae-a0f6-4ce3-864a-41fcf844de9e" config-ref="JSON_Logger_Config" message="End of the flow" tracePoint="END"/>
+		<error-handler >
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="329cbd3b-5b32-4bfa-b54c-1f8ffd51dcf0" type="SALESFORCE:RETRY_EXHAUSTED">
+				<set-payload value="Type of Error is CUSTOM : NOT_FOUND" doc:name="Set Payload" doc:id="143d2476-2e03-4880-87af-c6eea055f96a" />
+			</on-error-propagate>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="d5d7bbc6-e4cb-45b2-9cc6-e998c7013599" type="DB:BAD_SQL_SYNTAX">
+				<set-payload value="Type of Error is ANY" doc:name="Set Payload" doc:id="a73093e4-36e5-4d29-8802-c38c2c4000b9" />
+			</on-error-continue>
+		</error-handler>
+	</flow>
+</mule>

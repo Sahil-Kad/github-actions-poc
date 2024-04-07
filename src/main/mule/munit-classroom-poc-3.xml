@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<flow name="munit-classroom-poc-3-flow" doc:id="579a6138-c324-4a49-af94-e6591974467e" >
+		<http:listener doc:name="Listener" doc:id="d9698580-8337-4ae5-bc10-a806ad1c2a1e" config-ref="HTTP_Listener_config_POC_3" path="/parameterized"/>
+		<json-logger:logger doc:name="Start" doc:id="7661c054-e20b-47a9-bd8c-e20b066d4976" config-ref="JSON_Logger_Config" message="Start of the flow"/>
+		<ee:transform doc:name="Setting SF payload" doc:id="87873ef0-d323-4d2f-984a-abafd3eabf26" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="sfPayload" ><![CDATA[%dw 2.0
+output application/java
+---
+[{
+	Name: "$(payload.firstName) $(payload.middleName default "") $(payload.lastName)",
+	first_name__c: payload.firstName,
+	middle_name__c: payload.middleName default "",
+	last_name__c: payload.lastName,
+	email__c: payload.email,
+	office__c: payload.office,
+	mcd_certified__c: payload.mcdCertified 
+}]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:upsert doc:name="SF Upsert Employee" doc:id="8f12a647-0919-47a0-b824-9454a185ff2f" objectType="employee__c" externalIdFieldName="email__c" target="sfResponse" config-ref="Salesforce_Config">
+			<salesforce:records ><![CDATA[#[vars.sfPayload]]]></salesforce:records>
+		</salesforce:upsert>
+		<choice doc:name="Choice" doc:id="c31e6d4f-2f58-4600-b8fe-d49fa160e862" >
+			<when expression="#[vars.sfResponse.items.successful[0] == true and vars.sfResponse.items.payload.created[0] == true]">
+				<set-payload value="Employee is Inserted" doc:name="Insert Success Payload" doc:id="2d746e06-bb5a-4eec-85f8-01c39b240f7f" />
+			</when>
+			<when expression="#[vars.sfResponse.items.successful[0] == true and vars.sfResponse.items.payload.created[0] == false]">
+				<set-payload value="Employee is Updated" doc:name="Update Success Payload" doc:id="efd3cf7f-6bb0-451a-9915-69291e39d7b4" />
+			</when>
+			<otherwise >
+				<set-payload value="No Operation Executed" doc:name="Default payload" doc:id="55d8a78a-98cf-484e-9bc9-7debee02e35d" />
+			</otherwise>
+		</choice>
+		<json-logger:logger doc:name="End" doc:id="3d566388-6a62-4b7c-a192-0f425aec7fc2" config-ref="JSON_Logger_Config" message="End of the flow" tracePoint="END"/>
+	</flow>
+</mule>

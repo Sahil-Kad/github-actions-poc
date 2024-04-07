@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:file="http://www.mulesoft.org/schema/mule/file" xmlns:batch="http://www.mulesoft.org/schema/mule/batch"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd">
+	<flow name="munit-classroom-poc-1-flow" doc:id="fb46efb8-51d0-4c74-902b-8e2d20cd0e3e" >
+		<http:listener doc:name="Listener" doc:id="3c95bc4f-b494-4db8-a524-b46361a3fa0f" config-ref="HTTP_Listener_config_POC_1" path="/basic"/>
+		<json-logger:logger doc:name="Start" doc:id="272d23f4-711f-40c9-a26f-cebbad515490" config-ref="JSON_Logger_Config" message="Start of the flow"/>
+		<db:select doc:name="Select Employees" doc:id="9e83cb02-5012-4517-8ecb-03f84676df4c" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT * FROM employees]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Output Payload" doc:id="564da863-b0b6-42a4-89e4-818359e7c38f" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="End" doc:id="c55fbc5c-8255-437c-a199-93aa254346f4" config-ref="JSON_Logger_Config" message="End of the flow" tracePoint="END"/>
+	</flow>
+</mule>
