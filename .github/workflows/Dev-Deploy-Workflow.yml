@@ -26,7 +26,14 @@ jobs:
         distribution: 'temurin'
         java-version: 8
     - name: Test with Maven
-      run: mvn test -D"mule.env"="dev" --settings .maven/settings.xml
+      env:
+        muleEnv: ${{ secrets.mule_env }}
+        muleKey: ${{ secrets.mule_key }}
+        connectedAppId: ${{ secrets.connected_app_id }}
+        connectedAppSecret: ${{ secrets.connected_app_secret }}
+        nexusUsername: ${{ secrets.nexus_username }}
+        nexusPassword: ${{ secrets.nexus_password }}
+      run: mvn test -D"mule.env"="$env:muleEnv" -D"mule.key"="$env:muleKey" --settings .maven/settings.xml
     - name: Upload MUnit reports
       uses: actions/upload-artifact@v4
       with:
@@ -53,7 +60,10 @@ jobs:
         distribution: 'temurin'
         java-version: 8
     - name: Build with Maven
-      run: mvn -B package --file pom.xml -D"mule.env"="dev" -DskipTests
+      env:
+        muleEnv: ${{ secrets.mule_env }}
+        muleKey: ${{ secrets.mule_key }}
+      run: mvn -B package --file pom.xml -D"mule.env"="$env:muleEnv" -D"mule.key"="$env:muleKey" -DskipTests
     - name: Upload artifact 
       uses: actions/upload-artifact@v4
       with:
@@ -79,6 +89,11 @@ jobs:
       with:
         name: artifacts
     - name: Deploy to Exchange
+      env:
+        connectedAppId: ${{ secrets.connected_app_id }}
+        connectedAppSecret: ${{ secrets.connected_app_secret }}
+        nexusUsername: ${{ secrets.nexus_username }}
+        nexusPassword: ${{ secrets.nexus_password }}
       run: mvn deploy -DskipTests --settings .maven/settings.xml
           
   deploy-cloudhub:
@@ -101,6 +116,11 @@ jobs:
         name: artifacts
     - name: Deploy to Dev
       env:
-        CLIENTID: ${{ secrets.anypoint_platform_clientId }}
-        CLIENTSECRET: ${{ secrets.anypoint_platform_clientSecret }}
-      run: mvn deploy -DskipTests -DmuleDeploy -DClientId="$env:CLIENTID" -DClientSecret="$env:CLIENTSECRET" -DGrantType="client_credentials" -Denvironment="DEV" -D"mule.env"="dev"
+        muleEnv: ${{ secrets.mule_env }}
+        muleKey: ${{ secrets.mule_key }}
+        clientId: ${{ secrets.anypoint_platform_client_id }}
+        clientSecret: ${{ secrets.anypoint_platform_client_secret }}
+        connectedAppId: ${{ secrets.connected_app_id }}
+        connectedAppSecret: ${{ secrets.connected_app_secret }}
+        grantType: ${{ secrets.grant_type }}
+      run: mvn deploy -DskipTests -DmuleDeploy -DClientId="$env:connectedAppId" -DClientSecret="$env:connectedAppSecret" -DGrantType="$env:grantType" -Denvironment="DEV" -D"mule.env"="$env:muleEnv" -D"mule.key"="$env:muleKey" -D"anypoint.platform.client_id"="$env:clientId" -D"anypoint.platform.client_secret"="$env:clientSecret" -D"application.name"="dummy-sys-api-v1-dev"
