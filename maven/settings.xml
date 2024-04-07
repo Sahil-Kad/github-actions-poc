@@ -13,6 +13,11 @@
       <username>~~~Client~~~</username>
       <password>4d45de34b3c24abdad60b676fc349f59~?~D78C7Cc5d9534d9Eb6B35c42872364F2</password>
     </server>
+      <server>
+      <id>MuleRepository</id>
+      <username>caelius.nexus</username>
+      <password>HLnpGjYH</password>
+    </server>
   </servers>
   <pluginGroups>
     <pluginGroup>org.mule.tools</pluginGroup>
