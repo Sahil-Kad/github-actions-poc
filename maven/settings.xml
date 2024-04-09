@@ -6,17 +6,17 @@
    <server>
       <id>Exchange2</id>
       <username>~~~Client~~~</username>
-      <password>${connectedAppId}~?~${connectedAppSecret}</password>
+      <password>${env:connectedAppId}~?~${env:connectedAppSecret}</password>
     </server>
    <server>
       <id>anypoint-exchange-v3</id>
       <username>~~~Client~~~</username>
-      <password>${connectedAppId}~?~${connectedAppSecret}</password>
+      <password>${env:connectedAppId}~?~${env:connectedAppSecret}</password>
     </server>
     <server>
       <id>MuleRepository</id>
-      <username>${nexusUsername}</username>
-      <password>${nexusPassword}</password>
+      <username>${env:nexusUsername}</username>
+      <password>${env:nexusPassword}</password>
     </server>
   </servers>
   <pluginGroups>
