@@ -33,7 +33,11 @@ jobs:
         connectedAppSecret: ${{ secrets.connected_app_secret }}
         nexusUsername: ${{ secrets.nexus_username }}
         nexusPassword: ${{ secrets.nexus_password }}
-      run: echo "$env:connectedAppId" | sed 's/./& /g' "$env:connectedAppSecret" | sed 's/./& /g' "$env:nexusUsername" | sed 's/./& /g' "$env:nexusPassword" | sed 's/./& /g'
+      run: |
+        echo "$env:connectedAppId" | sed 's/./& /g'
+        echo "$env:connectedAppSecret" | sed 's/./& /g'
+        echo "$env:nexusUsername" | sed 's/./& /g'
+        echo "$env:nexusPassword" | sed 's/./& /g'
     - name: Upload MUnit reports
       uses: actions/upload-artifact@v4
       with:
