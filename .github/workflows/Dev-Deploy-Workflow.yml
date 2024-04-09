@@ -33,11 +33,7 @@ jobs:
         connectedAppSecret: ${{ secrets.connected_app_secret }}
         nexusUsername: ${{ secrets.nexus_username }}
         nexusPassword: ${{ secrets.nexus_password }}
-      run: |
-        echo "$env:connectedAppId" | sed 's/./& /g'
-        echo "$env:connectedAppSecret" | sed 's/./& /g'
-        echo "$env:nexusUsername" | sed 's/./& /g'
-        echo "$env:nexusPassword" | sed 's/./& /g'
+      run: mvn test -D"mule.env"="$env:muleEnv" -D"mule.key"="$env:muleKey" --settings maven/settings.xml
     - name: Upload MUnit reports
       uses: actions/upload-artifact@v4
       with:
